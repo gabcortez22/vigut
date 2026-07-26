@@ -27,7 +27,11 @@
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "CAMERA",
-        "ACCESS_FINE_LOCATION"
+        "ACCESS_FINE_LOCATION",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
       ]
     },
     "web": {
@@ -48,6 +52,13 @@
         }
       ],
       "expo-secure-store"
-    ]
+    ],
+    "owner": "gabcortezs-team",
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "cfb5d2c4-c620-4c70-a7d2-58b121f0b846"
+      }
+    }
   }
 }
