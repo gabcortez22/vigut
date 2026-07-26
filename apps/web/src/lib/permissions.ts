@@ -22,6 +22,7 @@ export const MODULE_ROLES = {
   cobranza: ["admin", "cobranza"],
   envases: ["admin", "ventas", "despacho", "cobranza"],
   usuarios: ["admin"],
+  auditoria: ["admin"],
 } as const satisfies Record<string, RoleName[]>;
 
 export function canAccess(user: CurrentUser, mod: keyof typeof MODULE_ROLES) {

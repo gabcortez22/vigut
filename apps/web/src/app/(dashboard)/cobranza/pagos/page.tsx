@@ -3,6 +3,8 @@ import { prisma } from "@vigut/db";
 import { getCurrentUser } from "@/lib/auth";
 import { canAccess } from "@/lib/permissions";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Download } from "lucide-react";
 
 const METHOD_LABELS: Record<string, string> = {
   efectivo: "Efectivo",
@@ -24,8 +26,14 @@ export default async function PagosPage() {
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold text-foreground">Historial de pagos</h1>
+        <Button variant="outline" asChild>
+          <a href="/api/export/pagos">
+            <Download className="h-4 w-4" />
+            Exportar CSV
+          </a>
+        </Button>
       </div>
       <div className="space-y-1">
         {payments.map((p) => (

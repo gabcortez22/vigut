@@ -4,6 +4,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { canAccess } from "@/lib/permissions";
 import { getAllEnvaseBalances } from "@/lib/envases";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Download } from "lucide-react";
 
 export default async function EnvasesPage() {
   const user = await getCurrentUser();
@@ -13,9 +15,17 @@ export default async function EnvasesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-foreground">Envases retornables</h1>
-        <p className="text-sm text-muted-foreground">Envases pendientes de devolución por cliente.</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold text-foreground">Envases retornables</h1>
+          <p className="text-sm text-muted-foreground">Envases pendientes de devolución por cliente.</p>
+        </div>
+        <Button variant="outline" asChild>
+          <a href="/api/export/envases">
+            <Download className="h-4 w-4" />
+            Exportar CSV
+          </a>
+        </Button>
       </div>
 
       {balances.length === 0 ? (

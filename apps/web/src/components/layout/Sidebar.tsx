@@ -13,6 +13,7 @@ import {
   RotateCcw,
   UserCog,
   Droplets,
+  History,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { canAccess, type CurrentUser } from "@/lib/permissions";
@@ -27,6 +28,7 @@ const NAV_ITEMS = [
   { href: "/envases", label: "Envases", icon: RotateCcw, module: "envases" as const },
   { href: "/productos", label: "Productos", icon: Package, module: "productos" as const },
   { href: "/usuarios", label: "Usuarios", icon: UserCog, module: "usuarios" as const },
+  { href: "/auditoria", label: "Auditoría", icon: History, module: "auditoria" as const },
 ];
 
 export function Sidebar({ user }: { user: CurrentUser }) {
