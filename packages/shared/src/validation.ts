@@ -15,6 +15,15 @@ export const createClientSchema = z.object({
 });
 export type CreateClientInput = z.infer<typeof createClientSchema>;
 
+export const createProductSchema = z.object({
+  name: z.string().min(1, "El nombre es obligatorio"),
+  unit: z.string().min(1, "La unidad es obligatoria"),
+  returnable: z.boolean().default(false),
+  referencePrice: z.number().nonnegative().optional(),
+  active: z.boolean().default(true),
+});
+export type CreateProductInput = z.infer<typeof createProductSchema>;
+
 export const orderItemSchema = z.object({
   productId: z.string().uuid(),
   quantity: z.number().int().positive(),
