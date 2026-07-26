@@ -60,7 +60,8 @@
             "enableShrinkResourcesInReleaseBuilds": false
           }
         }
-      ]
+      ],
+      "expo-web-browser"
     ],
     "owner": "gabcortezs-team",
     "extra": {
