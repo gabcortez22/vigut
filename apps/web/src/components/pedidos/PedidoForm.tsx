@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { createOrder } from "@/lib/actions/pedidos";
+import { QuickCreateClienteDialog } from "@/components/clientes/QuickCreateClienteDialog";
 
 const PAYMENT_TERMS_LABELS: Record<string, string> = {
   adelantado: "Pago adelantado",
@@ -26,23 +27,23 @@ const PAYMENT_TERMS_LABELS: Record<string, string> = {
 type Item = { productId: string; quantity: number; unitPrice: number; returnableQty: number };
 
 export function PedidoForm({
-  clients,
+  clients: initialClients,
   products,
   defaultClientId,
 }: {
-  clients: { id: string; name: string; paymentTerms: string }[];
+  clients: { id: string; name: string }[];
   products: { id: string; name: string; unit: string; returnable: boolean; referencePrice: number | null }[];
   defaultClientId?: string;
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [clients, setClients] = useState(initialClients);
   const [clientId, setClientId] = useState(defaultClientId ?? "");
   const [paymentType, setPaymentType] = useState<CreateOrderInput["paymentType"]>("contra_entrega");
   const [scheduledDate, setScheduledDate] = useState(new Date().toISOString().slice(0, 10));
   const [notes, setNotes] = useState("");
   const [items, setItems] = useState<Item[]>([]);
 
-  const selectedClient = clients.find((c) => c.id === clientId);
   const total = items.reduce((sum, it) => sum + it.quantity * it.unitPrice, 0);
 
   function addItem() {
@@ -110,7 +111,15 @@ export function PedidoForm({
     <form onSubmit={handleSubmit} className="max-w-3xl space-y-6">
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label>Cliente</Label>
+          <div className="flex items-center justify-between">
+            <Label>Cliente</Label>
+            <QuickCreateClienteDialog
+              onCreated={(client) => {
+                setClients((prev) => [...prev, client]);
+                setClientId(client.id);
+              }}
+            />
+          </div>
           <Select value={clientId} onValueChange={setClientId}>
             <SelectTrigger>
               <SelectValue placeholder="Selecciona un cliente" />
@@ -150,7 +159,7 @@ export function PedidoForm({
             ))}
           </SelectContent>
         </Select>
-        {selectedClient?.paymentTerms === "credito" && paymentType === "credito" && (
+        {paymentType === "credito" && (
           <p className="text-xs text-muted-foreground">
             Se validará contra el límite de crédito del cliente al guardar.
           </p>

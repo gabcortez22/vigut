@@ -119,7 +119,6 @@ model Client {
   address      String?
   lat          Decimal?     @db.Decimal(10, 7)
   lng          Decimal?     @db.Decimal(10, 7)
-  paymentTerms PaymentTerms @map("payment_terms")
   creditLimit  Decimal?     @map("credit_limit") @db.Decimal(12, 2)
   sellerId     String?      @map("seller_id")
   deletedAt    DateTime?    @map("deleted_at")

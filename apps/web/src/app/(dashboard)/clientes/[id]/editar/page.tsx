@@ -27,8 +27,9 @@ export default async function EditarClientePage({ params }: { params: Promise<{ 
           taxId: client.taxId ?? undefined,
           phone: client.phone ?? undefined,
           address: client.address ?? undefined,
-          paymentTerms: client.paymentTerms,
           creditLimit: client.creditLimit?.toNumber(),
+          lat: client.lat?.toNumber(),
+          lng: client.lng?.toNumber(),
         }}
       />
     </div>

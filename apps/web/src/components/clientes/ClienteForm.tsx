@@ -3,7 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { CLIENT_TYPES, PAYMENT_TERMS, type CreateClientInput } from "@vigut/shared";
+import { LocateFixed, MapPin, X } from "lucide-react";
+import { CLIENT_TYPES, type CreateClientInput } from "@vigut/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,12 +23,6 @@ const CLIENT_TYPE_LABELS: Record<string, string> = {
   persona: "Persona",
 };
 
-const PAYMENT_TERMS_LABELS: Record<string, string> = {
-  adelantado: "Pago adelantado",
-  contra_entrega: "Contra entrega",
-  credito: "Crédito",
-};
-
 export function ClienteForm({
   clientId,
   defaultValues,
@@ -37,15 +32,36 @@ export function ClienteForm({
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [form, setForm] = useState<CreateClientInput>({
     name: defaultValues?.name ?? "",
     type: defaultValues?.type ?? "negocio",
     taxId: defaultValues?.taxId ?? "",
     phone: defaultValues?.phone ?? "",
     address: defaultValues?.address ?? "",
-    paymentTerms: defaultValues?.paymentTerms ?? "contra_entrega",
     creditLimit: defaultValues?.creditLimit,
+    lat: defaultValues?.lat,
+    lng: defaultValues?.lng,
   });
+
+  function captureLocation() {
+    if (!("geolocation" in navigator)) {
+      toast.error("Tu navegador no soporta geolocalización");
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setForm((f) => ({ ...f, lat: position.coords.latitude, lng: position.coords.longitude }));
+        setLocating(false);
+      },
+      (err) => {
+        toast.error(err.code === err.PERMISSION_DENIED ? "Diste permiso denegado para la ubicación" : "No se pudo obtener la ubicación");
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -119,40 +135,56 @@ export function ClienteForm({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label>Condición de pago</Label>
-          <Select
-            value={form.paymentTerms}
-            onValueChange={(v) => setForm((f) => ({ ...f, paymentTerms: v as CreateClientInput["paymentTerms"] }))}
-          >
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {PAYMENT_TERMS.map((t) => (
-                <SelectItem key={t} value={t}>
-                  {PAYMENT_TERMS_LABELS[t]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+      <div className="space-y-2">
+        <Label>Ubicación GPS</Label>
+        <div className="flex items-center gap-3">
+          <Button type="button" variant="outline" size="sm" onClick={captureLocation} disabled={locating}>
+            <LocateFixed className="h-4 w-4" />
+            {locating ? "Obteniendo ubicación..." : "Capturar ubicación actual"}
+          </Button>
+          {form.lat != null && form.lng != null && (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <MapPin className="h-4 w-4 text-primary" />
+              <a
+                href={`https://maps.google.com/?q=${form.lat},${form.lng}`}
+                target="_blank"
+                rel="noreferrer"
+                className="hover:underline"
+              >
+                {form.lat.toFixed(5)}, {form.lng.toFixed(5)}
+              </a>
+              <button
+                type="button"
+                onClick={() => setForm((f) => ({ ...f, lat: undefined, lng: undefined }))}
+                className="text-muted-foreground hover:text-destructive"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
         </div>
-        {form.paymentTerms === "credito" && (
-          <div className="space-y-2">
-            <Label htmlFor="creditLimit">Límite de crédito</Label>
-            <Input
-              id="creditLimit"
-              type="number"
-              min={0}
-              step="0.01"
-              value={form.creditLimit ?? ""}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, creditLimit: e.target.value ? Number(e.target.value) : undefined }))
-              }
-            />
-          </div>
-        )}
+        <p className="text-xs text-muted-foreground">
+          Captúrala estando en el sitio del cliente — se usa para planificar las rutas de reparto.
+        </p>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="creditLimit">Límite de crédito</Label>
+        <Input
+          id="creditLimit"
+          type="number"
+          min={0}
+          step="0.01"
+          placeholder="Déjalo vacío si este cliente nunca compra a crédito"
+          value={form.creditLimit ?? ""}
+          onChange={(e) =>
+            setForm((f) => ({ ...f, creditLimit: e.target.value ? Number(e.target.value) : undefined }))
+          }
+        />
+        <p className="text-xs text-muted-foreground">
+          La forma de pago (adelantado, contra entrega o crédito) se elige en cada pedido, no aquí. Este límite
+          solo aplica cuando un pedido de este cliente se marca como crédito.
+        </p>
       </div>
 
       <Button type="submit" disabled={loading}>

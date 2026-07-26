@@ -6,10 +6,14 @@ allowBuilds:
   '@clerk/shared': true
   '@prisma/client': true
   '@prisma/engines': true
+  browser-tabs-lock: true
+  bufferutil: true
+  core-js: true
   esbuild: true
   prisma: true
   sharp: true
   unrs-resolver: true
+  utf-8-validate: true
 
 onlyBuiltDependencies:
   - sharp
@@ -19,3 +23,7 @@ onlyBuiltDependencies:
   - prisma
   - esbuild
   - '@clerk/shared'
+  - browser-tabs-lock
+  - bufferutil
+  - core-js
+  - utf-8-validate

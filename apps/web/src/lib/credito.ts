@@ -19,11 +19,19 @@ export async function getCreditBalance(clientId: string) {
   return Math.max(owed - paid, 0);
 }
 
-// Resumen de cobranza: un renglon por cliente con credito y saldo pendiente,
-// con la fecha del pedido a credito impago mas antiguo (para medir antiguedad).
+// Resumen de cobranza: un renglon por cliente con al menos un pedido a
+// credito impago, con la fecha del pedido a credito impago mas antiguo
+// (para medir antiguedad). La condicion de pago vive en el pedido, no en el
+// cliente, asi que el universo de clientes sale de los pedidos, no de Client.
 export async function getCobranzaSummary() {
+  const clientIds = await prisma.order.findMany({
+    where: { paymentType: "credito", paymentStatus: { not: "pagado" } },
+    select: { clientId: true },
+    distinct: ["clientId"],
+  });
+
   const creditClients = await prisma.client.findMany({
-    where: { paymentTerms: "credito", deletedAt: null },
+    where: { id: { in: clientIds.map((c) => c.clientId) }, deletedAt: null },
     select: { id: true, name: true, creditLimit: true },
   });
 
@@ -58,7 +66,8 @@ export async function getCobranzaSummary() {
 
 export async function wouldExceedCreditLimit(clientId: string, additionalAmount: number) {
   const client = await prisma.client.findUnique({ where: { id: clientId } });
-  if (!client || client.paymentTerms !== "credito" || client.creditLimit == null) return false;
+  // Sin limite configurado no hay tope que validar (no bloquea el pedido a credito).
+  if (!client || client.creditLimit == null) return false;
 
   const current = await getCreditBalance(clientId);
   return current + additionalAmount > client.creditLimit.toNumber();

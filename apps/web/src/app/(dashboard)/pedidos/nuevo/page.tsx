@@ -16,7 +16,7 @@ export default async function NuevoPedidoPage({
   const [clients, products] = await Promise.all([
     prisma.client.findMany({
       where: { deletedAt: null, ...(scopedToOwnClients(user) ? { sellerId: user.id } : {}) },
-      select: { id: true, name: true, paymentTerms: true },
+      select: { id: true, name: true },
       orderBy: { name: "asc" },
     }),
     prisma.product.findMany({

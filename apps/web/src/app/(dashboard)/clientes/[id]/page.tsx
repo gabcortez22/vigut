@@ -40,7 +40,7 @@ export default async function ClienteDetailPage({ params }: { params: Promise<{ 
       take: 10,
     }),
     getEnvaseBalance(id),
-    client.paymentTerms === "credito" ? getCreditBalance(id) : Promise.resolve(0),
+    getCreditBalance(id),
   ]);
 
   return (
@@ -53,6 +53,19 @@ export default async function ClienteDetailPage({ params }: { params: Promise<{ 
           </div>
           <p className="text-sm text-muted-foreground">
             {client.phone ?? "Sin teléfono"} · {client.address ?? "Sin dirección"} · Vendedor: {client.seller?.name ?? "—"}
+            {client.lat != null && client.lng != null && (
+              <>
+                {" · "}
+                <a
+                  href={`https://maps.google.com/?q=${client.lat},${client.lng}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-primary hover:underline"
+                >
+                  Ver ubicación
+                </a>
+              </>
+            )}
           </p>
         </div>
         <div className="flex gap-2">
@@ -66,7 +79,7 @@ export default async function ClienteDetailPage({ params }: { params: Promise<{ 
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {client.paymentTerms === "credito" && (
+        {(client.creditLimit != null || creditBalance > 0) && (
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">Saldo de crédito</CardTitle>

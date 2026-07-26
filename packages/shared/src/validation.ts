@@ -9,7 +9,8 @@ export const createClientSchema = z.object({
   address: z.string().optional(),
   lat: z.number().optional(),
   lng: z.number().optional(),
-  paymentTerms: z.enum(PAYMENT_TERMS),
+  // El limite de credito es un atributo del cliente (cuanto se le puede fiar);
+  // la condicion de pago (adelantado/contra_entrega/credito) se elige por pedido, no aca.
   creditLimit: z.number().nonnegative().optional(),
   sellerId: z.string().uuid().optional(),
 });
