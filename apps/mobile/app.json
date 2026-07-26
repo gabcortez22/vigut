@@ -51,7 +51,16 @@
           "locationWhenInUsePermission": "Se usa la ubicacion para registrar donde se realizo cada entrega."
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableProguardInReleaseBuilds": false,
+            "enableShrinkResourcesInReleaseBuilds": false
+          }
+        }
+      ]
     ],
     "owner": "gabcortezs-team",
     "extra": {
